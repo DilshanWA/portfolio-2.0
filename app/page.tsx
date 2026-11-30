@@ -28,11 +28,14 @@ import {
   X,
 } from 'lucide-react'
 import SocialIcon from '@/components/social-icon'
+import { FaGithub } from "react-icons/fa";
+import { FaLinkedin } from "react-icons/fa";
 
 const projects = [
   {
     number: '01',
     name: 'USOAPNote',
+    image: '/projects/usoapnote.png',
     eyebrow: 'AI healthcare documentation',
     description: 'A production-ready platform that turns spoken clinical notes into structured SOAP documentation with Whisper and GPT-powered prompt pipelines.',
     stack: ['Next.js', 'FastAPI', 'OpenAI API', 'Whisper', 'Ubuntu VPS'],
@@ -41,22 +44,16 @@ const projects = [
   {
     number: '02',
     name: 'CloudPDF',
+    image: '/projects/cloudpdf.png',
     eyebrow: 'Document processing platform',
     description: 'A multi-feature PDF workspace for merging, splitting, compressing, and converting documents through secure, memory-optimized REST APIs.',
     stack: ['Next.js', 'FastAPI', 'PyMuPDF', 'Docker', 'Nginx'],
     accent: 'cyan',
   },
   {
-    number: '03',
-    name: 'DocMind',
-    eyebrow: 'Private RAG system',
-    description: 'A full-stack retrieval-augmented generation system for document chunking, embeddings, semantic search, and context-aware Q&A with local inference.',
-    stack: ['LangChain', 'ChromaDB', 'Llama 3.2', 'Express.js', 'Docker'],
-    accent: 'orange',
-  },
-  {
     number: '04',
     name: 'QuoteFlow',
+    image: '/projects/quoteflow.png',
     eyebrow: 'Business operations software',
     description: 'An invoice and quotation management platform with role-based access, Firebase real-time sync, and a focused responsive interface.',
     stack: ['React.js', 'TypeScript', 'Node.js', 'Firebase', 'Tailwind CSS'],
@@ -68,7 +65,7 @@ const skillGroups = [
   { icon: Code2, label: 'Languages', items: 'Python · JavaScript · TypeScript · C++ · SQL' },
   { icon: Server, label: 'Frameworks & Libraries', items: 'Next.js · React · React Native · Express · FastAPI · LangChain' },
   { icon: Database, label: 'Data & AI', items: 'PostgreSQL · MongoDB · MySQL · Firebase · Supabase · OpenAI API · RAG' },
-  { icon: ShieldCheck, label: 'DevOps & Security', items: 'Docker · Git · Ubuntu VPS · Nginx · CI/CD · JWT · OAuth 2.0 · RBAC' },
+  { icon: ShieldCheck, label: 'DevOps, Cloud & Security', items: 'Docker · Git · Ubuntu VPS ·Vercel · AWS · Nginx · CI/CD · JWT · OAuth 2.0 · RBAC  ' },
   { icon: BriefcaseBusiness, label: 'Engineering', items: 'OOP · DSA · REST APIs · MVC · System Design · Jest · Supertest' },
 ]
 
@@ -89,6 +86,11 @@ export default function Portfolio() {
   const [dark, setDark] = useState(true)
   const [menuOpen, setMenuOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [showAllProjects, setShowAllProjects] = useState(false)
+
+  const visibleProjects = showAllProjects
+    ? projects
+    : projects.slice(0, 4)
 
   useEffect(() => {
     const saved = window.localStorage.getItem('dilshan-theme')
@@ -150,7 +152,8 @@ export default function Portfolio() {
               <p>My work sits at the intersection of solid engineering and useful product experiences. 
                 I enjoy taking an idea from a rough sketch to a reliable, deployed application.</p>
               <p>From AI healthcare tooling to document processing platforms, I&apos;ve worked across the stack — APIs, databases, interfaces, infrastructure, and everything in between.</p>
-              </div><div className="meta-line"><span><MapPin /> Middeniya, Sri Lanka</span><span><Sparkles /> Currently learning: distributed systems</span></div></div>
+              </div>
+            </div>
         </section>
 
         <section id="skills" className="page-section split-section reveal">
@@ -169,29 +172,94 @@ export default function Portfolio() {
           <div className="section-heading">
             <div>
               <div className="section-label">03 / Selected work</div>
-              <h2>Things I&apos;ve<br /><span>been building.</span></h2>
+              <h2>
+                Things I've<br />
+                <span>been building.</span>
+              </h2>
             </div>
-            <p>Four projects, each a chance to solve a different kind of problem.</p>
+
+            <p>Projects built with curiosity, creativity, and practical engineering.</p>
           </div>
-          <div className="project-grid">{projects.map((project) => 
-            <article className={`project-card ${project.accent}`} key={project.name}>
-              <div className="project-top">
-                <span>{project.number}</span><a href="https://github.com" target="_blank" rel="noreferrer" aria-label={`View ${project.name} on GitHub`}><GitBranch /></a>
-              </div>
-              <div className="project-art">
-                <div className="art-grid" />
-                <div className="art-mark">{project.number}</div>
-              </div>
-              <p className="project-eyebrow">{project.eyebrow}</p>
-              <h3>{project.name}</h3>
-              <p className="project-description">{project.description}</p>
-              <div className="tag-list">
-                {project.stack.map((tag) => <span key={tag}>{tag}</span>)}
-              </div>
-              <a className="card-link" href="https://github.com" target="_blank" rel="noreferrer">View project <ExternalLink /></a>
-            </article>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            {visibleProjects.map((project) => (
+              <article
+                className={`project-card ${project.accent} group`}
+                key={project.name}
+              >
+                <div className="project-top">
+                  <span>{project.number}</span>
+                  <a
+                    href="https://github.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`View ${project.name} on GitHub`}
+                  >
+                    <GitBranch />
+                  </a>
+                </div>
+
+                {/* Project Image */}
+                <div className="project-image-wrap relative overflow-hidden rounded-xl aspect-[16/10] bg-gray-100 dark:bg-[#151923]">
+                  {project.image ? (
+                    <Image
+                      src={project.image}
+                      alt={`${project.name} project preview`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 mb-4"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center">
+                      <span className="text-xl font-semibold opacity-50">
+                        {project.name}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/10" />
+                </div>
+                <h3 className='text-lg font-semibold'>{project.name}</h3>
+                <p className="text-[15px] text-gray-300">{project.eyebrow}</p>
+                <p className="project-description">
+                  {project.description}
+                </p>
+
+                <div className="tag-list">
+                  {project.stack.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+
+                <a
+                  className="card-link"
+                  href="https://github.com"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  View project <ExternalLink />
+                </a>
+              </article>
+            ))}
+          </div>
+
+          {/* View More / View Less */}
+          {projects.length > 4 && (
+            <div className="mt-12 flex justify-center">
+              <button
+                onClick={() => setShowAllProjects(!showAllProjects)}
+                className="group inline-flex items-center gap-3 rounded-full border border-gray-300 px-7 py-3 text-sm font-medium transition-all duration-300 hover:border-current hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-white/5"
+              >
+                {showAllProjects ? 'Show Less' : 'View More Projects'}
+
+                <ArrowDown
+                  className={`h-4 w-4 transition-transform duration-300 ${
+                    showAllProjects ? 'rotate-180' : 'group-hover:translate-y-1'
+                  }`}
+                />
+              </button>
+            </div>
           )}
-          </div>
         </section>
 
         <section id="education" className="page-section split-section reveal">
@@ -254,8 +322,8 @@ export default function Portfolio() {
       <footer className="site-footer">
         <span>© {new Date().getFullYear()} Dilshan Arachchige</span>
         <div>
-          <a href="https://github.com" target="_blank" rel="noreferrer"><GitBranch /> GitHub</a>
-          <a href="https://linkedin.com" target="_blank" rel="noreferrer"><Link /> LinkedIn</a>
+          <a href="https://github.com" target="_blank" rel="noreferrer"><FaGithub /> GitHub</a>
+          <a href="https://linkedin.com" target="_blank" rel="noreferrer"><FaLinkedin  /> LinkedIn</a>
         </div><span>Built with curiosity & care</span>
       </footer>
     </div>
@@ -263,3 +331,50 @@ export default function Portfolio() {
 }
 
 export { Mail, Send }
+
+
+/*
+<section id="projects" className="page-section projects-section reveal">
+          <div className="section-heading">
+            <div>
+              <div className="section-label">03 / Selected work</div>
+              <h2>Things I&apos;ve<br /><span>been building.</span></h2>
+            </div>
+            <p>Four projects, each a chance to solve a different kind of problem.</p>
+          </div>
+          <div className="project-grid">{projects.map((project) => 
+            <article className={`project-card ${project.accent}`} key={project.name}>
+              <div className="project-top">
+                <span>{project.number}</span><a href="https://github.com" target="_blank" rel="noreferrer" aria-label={`View ${project.name} on GitHub`}><GitBranch /></a>
+              </div>
+              <div className="project-image-wrap">
+                <div className="project-art">
+                  <div className="art-grid" />
+                  <div className="art-mark">
+                    {project.image ? (
+                      <Image
+                        src={project.image}
+                        alt={project.name}
+                        width={500}
+                        height={100}
+                      />
+                    ) : (
+                      <span className="project-placeholder">
+                        {project.name}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <p className="project-eyebrow">{project.eyebrow}</p>
+              <h3>{project.name}</h3>
+              <p className="project-description">{project.description}</p>
+              <div className="tag-list">
+                {project.stack.map((tag) => <span key={tag}>{tag}</span>)}
+              </div>
+              <a className="card-link" href="https://github.com" target="_blank" rel="noreferrer">View project <ExternalLink /></a>
+            </article>
+          )}
+          </div>
+        </section>
+         */
