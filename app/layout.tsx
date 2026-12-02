@@ -1,6 +1,7 @@
 import Provider from './providers';
 import './globals.css';
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next"
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://dilshanarachchige.me"),
@@ -49,6 +50,7 @@ export default function RootLayout({
       <body>
         <Provider>
           {children}
+          <Analytics />
         </Provider>
       </body>
     </html>
