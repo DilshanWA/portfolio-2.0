@@ -111,6 +111,10 @@ const certificates = [
 
 export default function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [contactStatus, setContactStatus] = useState<{
+    type: 'idle' | 'sending' | 'success' | 'error'
+    message: string
+  }>({ type: 'idle', message: '' })
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -130,16 +134,42 @@ export default function Portfolio() {
     return () => observer.disconnect()
   }, [])
 
-  const handleContactSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleContactSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const formData = new FormData(event.currentTarget)
-    const name = String(formData.get('name'))
-    const email = String(formData.get('email'))
-    const message = String(formData.get('message'))
-    const subject = encodeURIComponent(`Portfolio inquiry from ${name}`)
-    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    setContactStatus({ type: 'sending', message: 'Sending your message...' })
 
-    window.location.href = `mailto:dilshan.t.arachchige@gmail.com?subject=${subject}&body=${body}`
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.get('name'),
+          email: formData.get('email'),
+          message: formData.get('message'),
+        }),
+      })
+      const result = (await response.json()) as { message?: string }
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Your message could not be sent. Please try again.')
+      }
+
+      form.reset()
+      setContactStatus({
+        type: 'success',
+        message: result.message || 'Message sent. Thanks for reaching out!',
+      })
+    } catch (error) {
+      setContactStatus({
+        type: 'error',
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Your message could not be sent. Please try again.',
+      })
+    }
   }
 
   return (
@@ -372,24 +402,36 @@ export default function Portfolio() {
               <p className="mb-4 text-[10px] font-semibold tracking-[.18em] text-accent-bright uppercase">Contact</p>
               <h2 className="font-display text-[clamp(48px,6vw,76px)] leading-[.95] font-normal tracking-[-.05em] max-[760px]:text-[clamp(44px,12vw,68px)]">Send a message.</h2>
               <p className="mt-5 max-w-[540px] text-sm leading-[1.8] text-muted">Have a project in mind or a question? Send a note and I&apos;ll get back to you.</p>
-              <form className="mt-9 space-y-5" onSubmit={handleContactSubmit}>
+              <form
+                aria-busy={contactStatus.type === 'sending'}
+                className="mt-9 space-y-5"
+                onSubmit={handleContactSubmit}
+              >
                 <label className="block text-xs font-medium text-foreground" htmlFor="contact-name">
                   Name
-                  <input className="mt-2 block w-full rounded-xl border border-white/10 bg-white/[.03] px-4 py-3.5 text-sm text-foreground placeholder:text-muted-strong transition focus:border-accent-bright/60 focus:outline-none focus:ring-2 focus:ring-accent-bright/15" id="contact-name" name="name" autoComplete="name" placeholder="Your name" required />
+                  <input className="mt-2 block w-full rounded-xl border border-white/10 bg-white/[.03] px-4 py-3.5 text-sm text-foreground placeholder:text-muted-strong transition focus:border-accent-bright/60 focus:outline-none focus:ring-2 focus:ring-accent-bright/15" id="contact-name" name="name" autoComplete="name" maxLength={100} placeholder="Your name" required />
                 </label>
                 <label className="block text-xs font-medium text-foreground" htmlFor="contact-email">
                   Email
-                  <input className="mt-2 block w-full rounded-xl border border-white/10 bg-white/[.03] px-4 py-3.5 text-sm text-foreground placeholder:text-muted-strong transition focus:border-accent-bright/60 focus:outline-none focus:ring-2 focus:ring-accent-bright/15" id="contact-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
+                  <input className="mt-2 block w-full rounded-xl border border-white/10 bg-white/[.03] px-4 py-3.5 text-sm text-foreground placeholder:text-muted-strong transition focus:border-accent-bright/60 focus:outline-none focus:ring-2 focus:ring-accent-bright/15" id="contact-email" name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" required />
                 </label>
                 <label className="block text-xs font-medium text-foreground" htmlFor="contact-message">
                   Message
-                  <textarea className="mt-2 block min-h-36 w-full resize-y rounded-xl border border-white/10 bg-white/[.03] px-4 py-3.5 text-sm leading-relaxed text-foreground placeholder:text-muted-strong transition focus:border-accent-bright/60 focus:outline-none focus:ring-2 focus:ring-accent-bright/15" id="contact-message" name="message" placeholder="Tell me a little about what you have in mind..." required />
+                  <textarea className="mt-2 block min-h-36 w-full resize-y rounded-xl border border-white/10 bg-white/[.03] px-4 py-3.5 text-sm leading-relaxed text-foreground placeholder:text-muted-strong transition focus:border-accent-bright/60 focus:outline-none focus:ring-2 focus:ring-accent-bright/15" id="contact-message" name="message" maxLength={5000} placeholder="Tell me a little about what you have in mind..." required />
                 </label>
                 <div className="flex flex-wrap items-center gap-4 pt-1">
-                  <button className="inline-flex min-h-12 items-center gap-3 rounded-full bg-accent px-6 text-xs font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#dc5962] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-bright" type="submit">
-                    Send a message <ArrowUpRight aria-hidden="true" className="size-4" />
+                  <button className="inline-flex min-h-12 items-center gap-3 rounded-full bg-accent px-6 text-xs font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#dc5962] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-bright disabled:cursor-not-allowed disabled:opacity-60" disabled={contactStatus.type === 'sending'} type="submit">
+                    {contactStatus.type === 'sending' ? 'Sending...' : 'Send a message'} <ArrowUpRight aria-hidden="true" className="size-4" />
                   </button>
-                  <span className="text-xs text-muted-strong">Opens your email app to send.</span>
+                  {contactStatus.message && (
+                    <p
+                      aria-live="polite"
+                      className={`text-xs ${contactStatus.type === 'error' ? 'text-red-400' : 'text-muted-strong'}`}
+                      role="status"
+                    >
+                      {contactStatus.message}
+                    </p>
+                  )}
                 </div>
               </form>
             </div>

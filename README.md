@@ -1,5 +1,16 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Contact form setup
+
+The contact form saves each submission to Neon PostgreSQL with Prisma and sends an email notification through Resend.
+
+1. Copy `.env.example` to `.env` and set `DATABASE_URL`, `RESEND_API_KEY`, `CONTACT_EMAIL`, and `RESEND_FROM_EMAIL`.
+2. In Resend, verify the sender domain used by `RESEND_FROM_EMAIL`. The example `onboarding@resend.dev` sender is for testing.
+3. Run `npm install` to generate the Prisma Client, then `npm run db:push` to create the contact message table in Neon.
+4. Run `npm run dev`.
+
+Set the same environment variables in your deployment environment. Keep the database URL and Resend API key private.
+
 ## Getting Started
 
 First, run the development server:
