@@ -10,8 +10,8 @@ export default function Provide({
   return (
     <ThemeProvider 
         attribute="class" 
-        defaultTheme="system" 
-        enableSystem
+        defaultTheme="dark"
+        forcedTheme="dark"
     >
       {children}
     </ThemeProvider>

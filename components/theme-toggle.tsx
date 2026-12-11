@@ -8,7 +8,7 @@ export  function ThemeToggle() {
 
   return (
     <button
-      className="theme-toggle"
+      className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:bg-surface-raised"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
     >
       {theme === "dark" ? <Sun /> : <Moon />}
