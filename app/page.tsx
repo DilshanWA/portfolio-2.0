@@ -95,10 +95,10 @@ const skillGroups = [
 const education = [
   [
     'BSc (Hons) Software Engineering',
-    'The Open University of Sri Lanka · Summerset Campus',
+    'The Open University of Sri Lanka ',
     '2023 – Present',
   ],
-  ['HND in Cybersecurity (OTHM Level 5)', 'Higher National Diploma', '2026 – Present'],
+  ['HND in Cybersecurity (OTHM Level 5)', 'Summerset Campus', '2026 – Present'],
 ]
 
 const certificates = [
