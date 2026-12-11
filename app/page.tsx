@@ -378,7 +378,7 @@ export default function Portfolio() {
               </section>
               <section aria-labelledby="certifications-heading">
                 <h3 id="certifications-heading" className="mb-4 flex items-center gap-3 text-xs font-semibold tracking-[.16em] text-muted-strong uppercase">
-                  <Sparkles aria-hidden="true" className="size-4 text-accent-bright" /> CertificationsS
+                  <Sparkles aria-hidden="true" className="size-4 text-accent-bright" /> Certifications
                 </h3>
                 <div className="divide-y divide-border border-y border-border">
                   {certificates.map(([name, issuer, date]) => (
